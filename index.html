@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学習ポケモン図鑑｜期末テスト対策（理科・社会）</title>
+<style>
+  :root{
+    --paper:#f4f6fb;
+    --paper-2:#ffffff;
+    --ink:#2b2b3d;
+    --ink-soft:#5b5b72;
+    --ink-faint:#9494a8;
+    --line:#e3e6f0;
+
+    --blue:#2a6fdb;
+    --blue-tint:#e7f0ff;
+    --yellow:#ffcb05;
+    --yellow-tint:#fff6d9;
+    --red:#e63946;
+    --red-tint:#fde9ea;
+    --green:#2e9e5b;
+    --green-tint:#e6f6ec;
+    --purple:#7c5cd6;
+    --purple-tint:#efe9fc;
+
+    --shadow: 0 16px 36px -18px rgba(43,43,61,0.25);
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{ margin:0; padding:0; }
+
+  .app{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"BIZ UDPGothic","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","游ゴシック体","Yu Gothic",sans-serif;
+    line-height:1.8;
+    min-height:100vh;
+    padding:0 0 48px;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{ max-width:480px; margin:0 auto; padding:0 20px; }
+
+  header.top{
+    padding:28px 20px 20px;
+    text-align:center;
+    border-bottom:1px solid var(--line);
+    background:var(--paper-2);
+  }
+  header.top h1{
+    font-size:clamp(20px,6vw,26px);
+    margin:0 0 6px;
+    color:var(--blue);
+  }
+  header.top p{
+    margin:0;
+    font-size:13px;
+    color:var(--ink-faint);
+  }
+
+  .screen{ display:none; }
+  .screen.is-visible{ display:block; }
+
+  section.pad{ padding:28px 20px; }
+
+  /* ---- ホーム画面 ---- */
+  .stat-row{
+    display:flex;
+    gap:8px;
+    margin:0 0 16px;
+  }
+  .stat-card{
+    flex:1;
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:14px 6px;
+    text-align:center;
+  }
+  .stat-card .num{
+    font-size:20px;
+    font-weight:700;
+    color:var(--blue);
+  }
+  .stat-card.is-wrong .num{ color:var(--purple); }
+  .stat-card .label{
+    font-size:10.5px;
+    color:var(--ink-faint);
+    margin-top:2px;
+  }
+
+  .subject-title{
+    font-size:14px;
+    color:var(--ink-soft);
+    margin:0 0 10px;
+  }
+  .subject-choices{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:8px;
+    margin:0 0 24px;
+  }
+  .subject-btn{
+    font-family:inherit;
+    font-size:14px;
+    padding:14px 6px;
+    border-radius:14px;
+    border:2px solid var(--line);
+    background:var(--paper-2);
+    color:var(--ink);
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .subject-btn.is-selected{
+    border-color:var(--blue);
+    background:var(--blue-tint);
+    color:var(--blue);
+    font-weight:700;
+  }
+  .subject-btn:focus-visible{ outline:3px solid var(--blue); outline-offset:2px; }
+
+  .big-btn{
+    display:block;
+    width:100%;
+    font-family:inherit;
+    font-size:17px;
+    font-weight:700;
+    padding:18px;
+    border-radius:16px;
+    border:none;
+    cursor:pointer;
+    margin-bottom:12px;
+    transition:opacity .15s ease, transform .1s ease;
+  }
+  .big-btn:active{ transform:scale(.98); }
+  .big-btn:focus-visible{ outline:3px solid var(--blue); outline-offset:3px; }
+  .big-btn.primary{ background:var(--blue); color:#fff; box-shadow:var(--shadow); }
+  .big-btn.secondary{ background:var(--yellow-tint); color:#8a6d00; border:2px solid var(--yellow); }
+  .big-btn.review{ background:var(--purple-tint); color:#4b3489; border:2px solid var(--purple); }
+  .big-btn.ghost{ background:none; color:var(--ink-soft); border:2px solid var(--line); }
+  .big-btn:disabled{ opacity:.45; cursor:default; }
+
+  /* ---- クイズ画面 ---- */
+  .quiz-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin:0 0 18px;
+  }
+  .progress-text{
+    font-size:13px;
+    color:var(--ink-faint);
+  }
+  .subject-tag{
+    font-size:12px;
+    padding:4px 12px;
+    border-radius:999px;
+    background:var(--blue-tint);
+    color:var(--blue);
+    font-weight:700;
+  }
+  .subject-tag[data-subject="social"]{ background:var(--green-tint); color:var(--green); }
+  .mode-tag{
+    font-size:11px;
+    padding:3px 10px;
+    border-radius:999px;
+    background:var(--purple-tint);
+    color:#4b3489;
+    font-weight:700;
+    margin-left:6px;
+  }
+
+  .progress-bar{
+    height:8px;
+    background:var(--line);
+    border-radius:999px;
+    overflow:hidden;
+    margin:0 0 24px;
+  }
+  .progress-bar-fill{
+    height:100%;
+    background:var(--blue);
+    border-radius:999px;
+    transition:width .3s ease;
+  }
+
+  .question-card{
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:26px 22px;
+    box-shadow:var(--shadow);
+    margin-bottom:18px;
+  }
+  .question-text{
+    font-size:18px;
+    font-weight:600;
+    margin:0;
+    text-wrap:balance;
+  }
+
+  .choice-list{
+    display:grid;
+    gap:10px;
+    margin-top:18px;
+  }
+  .choice-btn{
+    font-family:inherit;
+    font-size:15.5px;
+    text-align:left;
+    padding:15px 16px;
+    border-radius:14px;
+    border:2px solid var(--line);
+    background:var(--paper-2);
+    color:var(--ink);
+    cursor:pointer;
+  }
+  .choice-btn:disabled{ cursor:default; }
+  .choice-btn:focus-visible{ outline:3px solid var(--blue); outline-offset:2px; }
+  .choice-btn.is-correct{ border-color:var(--green); background:var(--green-tint); color:#1c6b3d; font-weight:700; }
+  .choice-btn.is-wrong{ border-color:var(--red); background:var(--red-tint); color:#a4222c; }
+
+  .fill-row{
+    display:flex;
+    gap:10px;
+    margin-top:20px;
+  }
+  .fill-input{
+    flex:1;
+    font-family:inherit;
+    font-size:16px;
+    padding:14px 14px;
+    border-radius:14px;
+    border:2px solid var(--line);
+    background:var(--paper);
+    color:var(--ink);
+  }
+  .fill-input:focus-visible{ outline:3px solid var(--blue); outline-offset:2px; }
+  .fill-submit{
+    font-family:inherit;
+    font-size:15px;
+    font-weight:700;
+    padding:0 20px;
+    border-radius:14px;
+    border:none;
+    background:var(--blue);
+    color:#fff;
+    cursor:pointer;
+  }
+
+  .feedback{
+    display:none;
+    border-radius:20px;
+    padding:22px;
+    margin-bottom:18px;
+    text-align:center;
+  }
+  .feedback.is-visible{ display:block; }
+  .feedback.is-correct{ background:var(--green-tint); border:1px solid #bfe6cc; }
+  .feedback.is-wrong{ background:var(--red-tint); border:1px solid #f3c6ca; }
+
+  .feedback-title{
+    font-size:19px;
+    font-weight:700;
+    margin:0 0 8px;
+  }
+  .feedback.is-correct .feedback-title{ color:#1c6b3d; }
+  .feedback.is-wrong .feedback-title{ color:#a4222c; }
+  .feedback-explain{
+    font-size:14px;
+    color:var(--ink-soft);
+    margin:0 0 4px;
+  }
+  .feedback-answer{
+    font-size:13.5px;
+    color:var(--ink-faint);
+    margin:0;
+  }
+
+  .catch-box{
+    margin-top:16px;
+    padding-top:16px;
+    border-top:1px dashed #cfe3d8;
+    opacity:0;
+    transform:translateY(10px) scale(.96);
+    animation:pop .5s cubic-bezier(.2,.8,.3,1) forwards;
+  }
+  @keyframes pop{ to{ opacity:1; transform:translateY(0) scale(1); } }
+  @media (prefers-reduced-motion:reduce){
+    .catch-box{ animation:none; opacity:1; transform:none; }
+  }
+  .catch-box img{
+    width:96px;
+    height:96px;
+    object-fit:contain;
+    display:block;
+    margin:0 auto 8px;
+  }
+  .catch-label{
+    font-size:12px;
+    letter-spacing:.08em;
+    color:#1c6b3d;
+    margin:0 0 2px;
+  }
+  .catch-name{
+    font-size:17px;
+    font-weight:700;
+    color:var(--ink);
+    margin:0;
+  }
+
+  /* ---- 結果画面 ---- */
+  .result-summary{
+    text-align:center;
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:30px 20px;
+    box-shadow:var(--shadow);
+    margin-bottom:22px;
+  }
+  .result-summary .big-num{
+    font-size:40px;
+    font-weight:800;
+    color:var(--blue);
+    margin:0;
+  }
+  .result-summary .big-num span{ font-size:20px; color:var(--ink-faint); font-weight:600; }
+  .result-summary .cheer{
+    font-size:14.5px;
+    color:var(--ink-soft);
+    margin:6px 0 0;
+  }
+
+  .caught-title{
+    font-size:14px;
+    color:var(--ink-soft);
+    margin:0 0 12px;
+  }
+  .caught-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(84px,1fr));
+    gap:10px;
+    margin-bottom:24px;
+  }
+  .caught-item{
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:10px 6px 8px;
+    text-align:center;
+  }
+  .caught-item img{ width:56px; height:56px; object-fit:contain; }
+  .caught-item span{
+    display:block;
+    font-size:10.5px;
+    color:var(--ink-soft);
+    margin-top:2px;
+  }
+
+  /* ---- 図鑑画面 ---- */
+  .zukan-header{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom:16px;
+  }
+  .zukan-count{ font-size:13px; color:var(--ink-faint); }
+  .zukan-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(76px,1fr));
+    gap:8px;
+    margin-bottom:24px;
+  }
+  .dex-slot{
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:8px 4px 6px;
+    text-align:center;
+  }
+  .dex-slot img{ width:48px; height:48px; object-fit:contain; }
+  .dex-slot .dex-no{ font-size:9.5px; color:var(--ink-faint); }
+  .dex-slot .dex-name{ font-size:10px; color:var(--ink-soft); margin-top:1px; display:block; }
+  .dex-slot.locked{ opacity:.55; }
+  .dex-slot.locked .dex-mark{
+    font-size:22px;
+    color:var(--ink-faint);
+    line-height:48px;
+  }
+
+  footer.credit{
+    text-align:center;
+    font-size:11px;
+    letter-spacing:.08em;
+    color:var(--ink-faint);
+    padding:20px 20px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="top">
+    <h1>学習ポケモン図鑑</h1>
+    <p>問題に正解して、ポケモンをつかまえよう</p>
+  </header>
+
+  <!-- ホーム画面 -->
+  <section class="screen is-visible" id="screen-home">
+    <div class="wrap pad">
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="num" id="statCaught">0</div>
+          <div class="label">つかまえた数</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" id="statCorrect">0</div>
+          <div class="label">正解数</div>
+        </div>
+        <div class="stat-card is-wrong">
+          <div class="num" id="statWrong">0</div>
+          <div class="label">苦手問題</div>
+        </div>
+      </div>
+
+      <p class="subject-title">今日の教科を選んでね</p>
+      <div class="subject-choices" id="subjectChoices">
+        <button type="button" class="subject-btn is-selected" data-subject="mix">ミックス</button>
+        <button type="button" class="subject-btn" data-subject="science">理科</button>
+        <button type="button" class="subject-btn" data-subject="social">社会</button>
+      </div>
+
+      <button type="button" class="big-btn primary" id="startBtn">勉強を始める（5問）</button>
+      <button type="button" class="big-btn review" id="reviewBtn" disabled>苦手問題だけ復習する</button>
+      <button type="button" class="big-btn secondary" id="zukanOpenBtn">ポケモン図鑑を見る</button>
+    </div>
+  </section>
+
+  <!-- クイズ画面 -->
+  <section class="screen" id="screen-quiz">
+    <div class="wrap pad">
+      <div class="quiz-top">
+        <span class="progress-text" id="progressText">問題 1 / 5</span>
+        <span>
+          <span class="subject-tag" id="subjectTag" data-subject="science">理科</span><span class="mode-tag" id="modeTag" style="display:none;">苦手復習</span>
+        </span>
+      </div>
+      <div class="progress-bar"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+
+      <div class="question-card">
+        <p class="question-text" id="questionText"></p>
+
+        <div class="choice-list" id="choiceList"></div>
+
+        <form class="fill-row" id="fillRow" style="display:none;">
+          <input type="text" class="fill-input" id="fillInput" placeholder="答えを入力してね" autocomplete="off">
+          <button type="submit" class="fill-submit" id="fillSubmitBtn">答える</button>
+        </form>
+      </div>
+
+      <div class="feedback" id="feedback">
+        <p class="feedback-title" id="feedbackTitle"></p>
+        <p class="feedback-answer" id="feedbackAnswer"></p>
+        <p class="feedback-explain" id="feedbackExplain"></p>
+        <div class="catch-box" id="catchBox" style="display:none;">
+          <p class="catch-label">GET！ 仲間になった</p>
+          <img id="catchImg" src="" alt="">
+          <p class="catch-name" id="catchName"></p>
+        </div>
+      </div>
+
+      <button type="button" class="big-btn primary" id="nextBtn" style="display:none;">次へ</button>
+    </div>
+  </section>
+
+  <!-- 結果画面 -->
+  <section class="screen" id="screen-result">
+    <div class="wrap pad">
+      <div class="result-summary">
+        <p class="big-num"><span id="resultCorrect">0</span> / <span id="resultTotal">5</span><span> 問正解</span></p>
+        <p class="cheer" id="resultCheer"></p>
+      </div>
+
+      <p class="caught-title" id="caughtTitle">今回つかまえたポケモン</p>
+      <div class="caught-grid" id="caughtGrid"></div>
+
+      <button type="button" class="big-btn primary" id="retryBtn">もう一度チャレンジ</button>
+      <button type="button" class="big-btn review" id="resultReviewBtn" disabled>苦手問題だけ復習する</button>
+      <button type="button" class="big-btn secondary" id="resultZukanBtn">図鑑を見る</button>
+      <button type="button" class="big-btn ghost" id="resultHomeBtn">ホームにもどる</button>
+    </div>
+  </section>
+
+  <!-- 図鑑画面 -->
+  <section class="screen" id="screen-zukan">
+    <div class="wrap pad">
+      <div class="zukan-header">
+        <p class="subject-title" style="margin:0;">ポケモン図鑑</p>
+        <span class="zukan-count" id="zukanCount">0 / 151 匹</span>
+      </div>
+      <div class="zukan-grid" id="zukanGrid"></div>
+      <button type="button" class="big-btn ghost" id="zukanBackBtn">もどる</button>
+    </div>
+  </section>
+
+  <footer class="credit">ポケモンの画像・名前は PokeAPI から取得しています</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_CAUGHT = "yuuki_quiz_caught";
+  var STORAGE_CACHE = "yuuki_quiz_cache";
+  var STORAGE_STATS = "yuuki_quiz_stats";
+  var STORAGE_WRONG = "yuuki_quiz_wrong";
+  var POKEDEX_MAX = 151;
+  var ROUND_SIZE = 5;
+  var REVIEW_SIZE = 8;
+
+  var QUESTIONS = [
+    // ---- 理科：化学変化 ----
+    {id:"s01", subject:"science", type:"choice", q:"酸化銅と炭素粉末をいっしょに加熱すると、酸化銅が酸素をうばわれて銅にもどる化学変化を何という？", options:["還元","酸化","中和","蒸発"], answer:"還元", explain:"酸化物が酸素をうばわれる化学変化を「還元」といいます。"},
+    {id:"s02", subject:"science", type:"fill", q:"化学変化を化学式で表した式を何という？（漢字5字）", answers:["化学反応式"], explain:"化学変化を化学式で表した式を「化学反応式」といいます。"},
+    {id:"s03", subject:"science", type:"choice", q:"炭酸水素ナトリウムを加熱すると発生する気体はどれ？", options:["二酸化炭素","酸素","水素","アンモニア"], answer:"二酸化炭素", explain:"炭酸水素ナトリウムを加熱すると、二酸化炭素・水・炭酸ナトリウムに分解されます。"},
+    {id:"s04", subject:"science", type:"fill", q:"1種類の元素だけでできている物質を何という？（漢字2字）", answers:["単体"], explain:"1種類の元素だけでできている物質を「単体」といいます。"},
+    {id:"s05", subject:"science", type:"choice", q:"2種類以上の元素が結びついてできている物質を何という？", options:["化合物","単体","混合物","原子"], answer:"化合物", explain:"2種類以上の元素からできている物質を「化合物」といいます。"},
+    {id:"s06", subject:"science", type:"fill", q:"うすい塩酸に亜鉛を入れると発生する気体は何？", answers:["水素"], explain:"塩酸に亜鉛などの金属を入れると水素が発生します。"},
+
+    // ---- 理科：電流と磁界 ----
+    {id:"s07", subject:"science", type:"choice", q:"電流の強さを表す単位はどれ？", options:["アンペア","ボルト","オーム","ワット"], answer:"アンペア", explain:"電流の単位は「アンペア（A）」です。"},
+    {id:"s08", subject:"science", type:"fill", q:"磁界の向きや強さを、矢印がつながった線で表したものを何という？（漢字3字）", answers:["磁力線"], explain:"磁界のようすを表す線を「磁力線」といいます。"},
+    {id:"s09", subject:"science", type:"choice", q:"コイルの中の磁界が変化することで、コイルに電流が流れる現象を何という？", options:["電磁誘導","静電気","電磁力","放電"], answer:"電磁誘導", explain:"コイル内の磁界の変化で電流が生じる現象を「電磁誘導」といいます。"},
+    {id:"s10", subject:"science", type:"fill", q:"電磁誘導によって流れる電流を何という？", answers:["誘導電流"], explain:"電磁誘導によって流れる電流を「誘導電流」といいます。"},
+    {id:"s11", subject:"science", type:"choice", q:"直列回路について正しいのはどれ？", options:["回路のどこでも電流の大きさは同じ","場所によって電流の大きさが違う","電圧はどこでも同じ","電流は流れない"], answer:"回路のどこでも電流の大きさは同じ", explain:"直列回路では、回路のどの点でも電流の大きさは等しくなります。"},
+    {id:"s12", subject:"science", type:"choice", q:"並列回路で、それぞれの抵抗にかかる電圧の大きさはどうなる？", options:["電源の電圧と等しい","電源の電圧より小さい","合計するとゼロになる","抵抗の数で割った値になる"], answer:"電源の電圧と等しい", explain:"並列回路では、各抵抗にかかる電圧は電源の電圧と等しくなります。"},
+    {id:"s13", subject:"science", type:"fill", q:"電流の流れを妨げるはたらきを何という？（漢字2字）", answers:["抵抗"], explain:"電流の流れを妨げるはたらきを「抵抗」といいます。"},
+    {id:"s14", subject:"science", type:"choice", q:"電力を求める式として正しいものはどれ？", options:["電力＝電圧×電流","電力＝電圧÷電流","電力＝電流÷電圧","電力＝電圧＋電流"], answer:"電力＝電圧×電流", explain:"電力（W）＝電圧（V）×電流（A）で求められます。"},
+    {id:"s15", subject:"science", type:"fill", q:"熱量や電力量を表す単位で、記号「J」で表されるものを何という？（カタカナ）", answers:["ジュール"], explain:"熱量・電力量の単位は「ジュール（J）」です。"},
+
+    // ---- 理科：天気の変化 ----
+    {id:"s16", subject:"science", type:"choice", q:"温暖前線が通過するときの特徴として正しいものはどれ？", options:["弱い雨が長く降り、通過後に気温が上がる","強いにわか雨が短時間降り、通過後に気温が下がる","一日中晴れが続く","雪しか降らない"], answer:"弱い雨が長く降り、通過後に気温が上がる", explain:"温暖前線が通過すると、おだやかな雨が長く続き、通過後は気温が上がります。"},
+    {id:"s17", subject:"science", type:"fill", q:"低気圧の中心からのびる、寒気と暖気の境目を何という？（漢字2字）", answers:["前線"], explain:"寒気と暖気の境目を「前線」といいます。"},
+    {id:"s18", subject:"science", type:"choice", q:"高気圧の中心付近でみられる気流の動きはどれ？", options:["下降気流","上昇気流","水平気流","うずをまく気流"], answer:"下降気流", explain:"高気圧の中心付近では下降気流が生じ、天気がよくなります。"},
+    {id:"s19", subject:"science", type:"fill", q:"寒気と暖気の勢力がつり合い、ほとんど動かない前線を何前線という？", answers:["停滞前線"], explain:"動かずに同じ場所にとどまる前線を「停滞前線」といいます。"},
+    {id:"s20", subject:"science", type:"choice", q:"冬の日本付近の気圧配置と天気の特徴として正しいものはどれ？", options:["西高東低で、日本海側に雪が多い","南高北低で蒸し暑い","移動性高気圧で晴れが続く","台風が多く来る"], answer:"西高東低で、日本海側に雪が多い", explain:"冬は西高東低の気圧配置になり、日本海側で雪が多くなります。"},
+
+    // ---- 理科：生物のからだのはたらき ----
+    {id:"s21", subject:"science", type:"fill", q:"デンプンが消化されて最終的に分解される、腸で吸収されやすい物質は？", answers:["ブドウ糖"], explain:"デンプンは最終的にブドウ糖に分解されて吸収されます。"},
+    {id:"s22", subject:"science", type:"choice", q:"タンパク質を分解する消化酵素はどれ？", options:["ペプシン","アミラーゼ","マルターゼ","カタラーゼ"], answer:"ペプシン", explain:"胃液にふくまれるペプシンがタンパク質を分解します。"},
+    {id:"s23", subject:"science", type:"fill", q:"脂肪を分解するリパーゼをふくむ消化液を出す器官は？", answers:["すい臓"], explain:"すい臓から出るすい液にリパーゼがふくまれ、脂肪を分解します。"},
+    {id:"s24", subject:"science", type:"choice", q:"血液の成分のうち、酸素を運ぶはたらきをもつのはどれ？", options:["赤血球","白血球","血小板","血しょう"], answer:"赤血球", explain:"赤血球にふくまれるヘモグロビンが酸素を運びます。"},
+
+    // ---- 社会：近世の日本と世界（教科書 p.122〜153／テスト範囲） ----
+    {id:"h01", subject:"social", type:"choice", q:"1600年、関ヶ原の戦いで石田三成らを破った人物はだれ？", options:["徳川家康","豊臣秀吉","徳川家光","徳川吉宗"], answer:"徳川家康", explain:"関ヶ原の戦い（1600年）で勝利したのは徳川家康です。"},
+    {id:"h02", subject:"social", type:"fill", q:"1603年、徳川家康が朝廷から任じられ、江戸幕府を開くきっかけとなった役職を何という？（漢字5字）", answers:["征夷大将軍"], explain:"家康は「征夷大将軍」に任じられ、江戸幕府を開きました。"},
+    {id:"h03", subject:"social", type:"choice", q:"1万石以上の領地を与えられた武士を何という？", options:["大名","旗本","御家人","浪人"], answer:"大名", explain:"1万石以上の領地を与えられた武士を「大名」といいます。"},
+    {id:"h04", subject:"social", type:"fill", q:"幕府と藩による江戸時代の支配体制を何という？（漢字4字）", answers:["幕藩体制"], explain:"幕府と藩が全国を支配するしくみを「幕藩体制」といいます。"},
+    {id:"h05", subject:"social", type:"choice", q:"徳川一族の大名のうち、尾張・紀伊・水戸の3家をまとめて何という？", options:["御三家","譜代","外様","親藩"], answer:"御三家", explain:"尾張・紀伊・水戸の徳川家を「御三家」といいます。"},
+    {id:"h06", subject:"social", type:"fill", q:"1635年、3代将軍徳川家光が武家諸法度に追加し、大名を1年おきに江戸と領国に住まわせた制度を何という？", answers:["参勤交代"], explain:"大名を1年おきに江戸と領国に住まわせる制度を「参勤交代」といいます。"},
+    {id:"h07", subject:"social", type:"choice", q:"江戸時代、年貢を納める義務を負う百姓を何という？", options:["本百姓","旗本","浪人","町人"], answer:"本百姓", explain:"年貢を納める義務を負う百姓を「本百姓」といいます。"},
+    {id:"h08", subject:"social", type:"fill", q:"百姓を5戸前後で組ませ、年貢の納入や犯罪防止の連帯責任を負わせたしくみを何という？（漢字3字）", answers:["五人組"], explain:"連帯責任を負わせるしくみを「五人組」といいます。"},
+    {id:"h09", subject:"social", type:"choice", q:"徳川家康が大名・大商人に朱印状をあたえ、海外渡航を許可した貿易を何という？", options:["朱印船貿易","南蛮貿易","勘合貿易","日明貿易"], answer:"朱印船貿易", explain:"朱印状によって許可された貿易を「朱印船貿易」といいます。"},
+    {id:"h10", subject:"social", type:"fill", q:"1637年、長崎・天草のキリシタン農民らが原城跡に立てこもって起こした一揆を何という？", answers:["島原・天草一揆"], explain:"1637年に起きた一揆を「島原・天草一揆」といいます。"},
+    {id:"h11", subject:"social", type:"choice", q:"1639年、来航が禁止された国はどこ？", options:["ポルトガル","オランダ","中国","朝鮮"], answer:"ポルトガル", explain:"1639年にポルトガル船の来航が禁止されました。"},
+    {id:"h12", subject:"social", type:"fill", q:"鎖国下でオランダ人が移され、貿易を許された長崎の人工島を何という？", answers:["出島"], explain:"オランダ人が住み貿易を行った人工島を「出島」といいます。"},
+    {id:"h13", subject:"social", type:"choice", q:"対馬藩が窓口となり、朝鮮の倭館で貿易を行った相手はどこ？", options:["朝鮮","琉球王国","蝦夷地","中国"], answer:"朝鮮", explain:"対馬藩は朝鮮との貿易の窓口を担当しました。"},
+    {id:"h14", subject:"social", type:"fill", q:"琉球王国との貿易の窓口を担当した藩は？", answers:["薩摩藩"], explain:"琉球王国との窓口は薩摩藩（島津氏）が担当しました。"},
+    {id:"h15", subject:"social", type:"choice", q:"蝦夷地・アイヌとの窓口を担当した藩はどれ？", options:["松前藩","対馬藩","薩摩藩","長州藩"], answer:"松前藩", explain:"蝦夷地・アイヌとの窓口は松前藩が担当しました。"},
+    {id:"h16", subject:"social", type:"fill", q:"将軍の代がわりごとに朝鮮から派遣された使節を何という？", answers:["朝鮮通信使"], explain:"朝鮮から派遣された使節を「朝鮮通信使」といいます。"},
+    {id:"h17", subject:"social", type:"choice", q:"1609年に琉球王国を征服した藩はどこ？", options:["薩摩藩","松前藩","対馬藩","長州藩"], answer:"薩摩藩", explain:"1609年、薩摩藩（島津氏）が琉球王国を征服しました。"},
+    {id:"h18", subject:"social", type:"fill", q:"1669年、不利な交易への不満から松前藩に対して起こったアイヌの蜂起を何という？", answers:["シャクシャインの戦い"], explain:"1669年のアイヌの蜂起を「シャクシャインの戦い」といいます。"},
+    {id:"h19", subject:"social", type:"choice", q:"脱穀の作業を効率化した江戸時代の農具はどれ？", options:["千歯こき","備中ぐわ","唐み","千石通し"], answer:"千歯こき", explain:"脱穀に使われた農具を「千歯こき」といいます。"},
+    {id:"h20", subject:"social", type:"fill", q:"刃先が数本に分かれ、深く耕すことができるようになった農具を何という？", answers:["備中ぐわ"], explain:"深耕を可能にした農具を「備中ぐわ」といいます。"},
+    {id:"h21", subject:"social", type:"choice", q:"江戸時代初め、金銀の産出量が世界有数だったことで知られる鉱山はどれ？", options:["佐渡金山","足尾銅山","別子銅山","石見銀山"], answer:"佐渡金山", explain:"佐渡金山は金銀の産出で知られ、17世紀初めの日本の金銀産出量は世界有数でした。"},
+    {id:"h22", subject:"social", type:"fill", q:"江戸を起点に整備された東海道・中山道・日光街道・甲州街道・奥州街道の5つをまとめて何という？（漢字3字）", answers:["五街道"], explain:"江戸を起点とした5つの主要な道を「五街道」といいます。"},
+    {id:"h23", subject:"social", type:"choice", q:"「天下の台所」とよばれ、大名の蔵屋敷が置かれた商業の中心地はどこ？", options:["大阪","江戸","京都","長崎"], answer:"大阪", explain:"商業の中心地であった大阪は「天下の台所」とよばれました。"},
+    {id:"h24", subject:"social", type:"fill", q:"「将軍のおひざもと」とよばれた、江戸時代の政治の中心都市は？", answers:["江戸"], explain:"政治の中心都市であった江戸は「将軍のおひざもと」とよばれました。"},
+    {id:"h25", subject:"social", type:"choice", q:"生類憐みの令を出した5代将軍はだれ？", options:["徳川綱吉","徳川家光","徳川吉宗","徳川家康"], answer:"徳川綱吉", explain:"生類憐みの令を出したのは5代将軍徳川綱吉です。"},
+    {id:"h26", subject:"social", type:"fill", q:"『曽根崎心中』などの人形浄瑠璃の台本を書いた人物は？", answers:["近松門左衛門"], explain:"人形浄瑠璃の台本作者は「近松門左衛門」です。"},
+    {id:"h27", subject:"social", type:"choice", q:"俳諧を芸術に高め、『奥の細道』を著した人物はだれ？", options:["松尾芭蕉","井原西鶴","近松門左衛門","菱川師宣"], answer:"松尾芭蕉", explain:"『奥の細道』の作者は「松尾芭蕉」です。"},
+    {id:"h28", subject:"social", type:"fill", q:"浮世草子で町人や武士のくらしを描いた元禄文化の作家は？", answers:["井原西鶴"], explain:"浮世草子の作家は「井原西鶴」です。"},
+    {id:"h29", subject:"social", type:"choice", q:"目安箱の設置や公事方御定書の制定で知られる、8代将軍による改革はどれ？", options:["享保の改革","寛政の改革","天保の改革","田沼の政治"], answer:"享保の改革", explain:"8代将軍徳川吉宗が行った改革を「享保の改革」といいます。"},
+    {id:"h30", subject:"social", type:"fill", q:"享保の改革を行った8代将軍はだれ？", answers:["徳川吉宗"], explain:"享保の改革を行ったのは8代将軍「徳川吉宗」です。"},
+    {id:"h31", subject:"social", type:"choice", q:"株仲間を公認して営業税をとるなど、商業を重視した政治を行った老中はだれ？", options:["田沼意次","松平定信","水野忠邦","新井白石"], answer:"田沼意次", explain:"商業重視の政治を行った老中は「田沼意次」です。"},
+    {id:"h32", subject:"social", type:"fill", q:"出かせぎ百姓を農村に返したり、旗本・御家人の借金を帳消しにしたりした寛政の改革を行った老中は？", answers:["松平定信"], explain:"寛政の改革を行ったのは老中「松平定信」です。"},
+    {id:"h33", subject:"social", type:"choice", q:"寛政の改革で、朱子学以外の学問を禁止した政策を何という？", options:["寛政異学の禁","武家諸法度","生類憐みの令","公事方御定書"], answer:"寛政異学の禁", explain:"朱子学以外を禁止した政策を「寛政異学の禁」といいます。"},
+    {id:"h34", subject:"social", type:"fill", q:"都市の貧しい人々が、米を買い占める商人などを襲う行動を何という？", answers:["打ちこわし"], explain:"米を買い占める商人などを襲う行動を「打ちこわし」といいます。"},
+    {id:"h35", subject:"social", type:"choice", q:"年貢の重さなどに抗議して、百姓が代表者を立てて集団で訴えたり蜂起したりすることを何という？", options:["百姓一揆","打ちこわし","五人組","一国一城令"], answer:"百姓一揆", explain:"百姓が集団で訴える行動を「百姓一揆」といいます。"},
+    {id:"h36", subject:"social", type:"choice", q:"『古事記伝』を著し、国学を大成した人物はだれ？", options:["本居宣長","杉田玄白","伊能忠敬","平賀源内"], answer:"本居宣長", explain:"国学を大成したのは「本居宣長」です。"},
+    {id:"h37", subject:"social", type:"fill", q:"前野良沢・杉田玄白がオランダ語の人体解剖書を翻訳して1774年に出版した書物は？", answers:["解体新書"], explain:"翻訳・出版された解剖書を「解体新書」といいます。"},
+    {id:"h38", subject:"social", type:"choice", q:"「富嶽三十六景」で知られる化政文化の浮世絵師はだれ？", options:["葛飾北斎","歌川広重","喜多川歌麿","東洲斎写楽"], answer:"葛飾北斎", explain:"「富嶽三十六景」の作者は「葛飾北斎」です。"},
+    {id:"h39", subject:"social", type:"fill", q:"50歳を過ぎてから測量を学び、日本全国を測量して正確な日本地図を作成した人物は？", answers:["伊能忠敬"], explain:"日本地図を作成したのは「伊能忠敬」です。"},
+    {id:"h40", subject:"social", type:"choice", q:"江戸時代、庶民の子どもが読み書きそろばんを学んだ教育機関はどれ？", options:["寺子屋","藩校","湯島聖堂","昌平坂学問所"], answer:"寺子屋", explain:"庶民が読み書きそろばんを学んだ場を「寺子屋」といいます。"}
+  ];
+
+  // ------- ユーティリティ -------
+  function loadJSON(key, fallback){
+    try{
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    }catch(e){ return fallback; }
+  }
+  function saveJSON(key, value){
+    try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){}
+  }
+
+  var caught = loadJSON(STORAGE_CAUGHT, []);      // 捕まえたポケモンID配列
+  var pokeCache = loadJSON(STORAGE_CACHE, {});    // {id: {name, image}}
+  var stats = loadJSON(STORAGE_STATS, {correct:0, answered:0});
+  var wrongIds = loadJSON(STORAGE_WRONG, []);     // 苦手問題のid配列
+
+  function normalize(s){
+    return String(s || "")
+      .trim()
+      .replace(/\s+/g, "")
+      .replace(/[Ａ-Ｚａ-ｚ０-９]/g, function(ch){
+        return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+      })
+      .toLowerCase();
+  }
+
+  function shuffle(arr){
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  // ------- PokeAPI 連携 -------
+  function fetchPokemon(id){
+    if (pokeCache[id]) return Promise.resolve(pokeCache[id]);
+    return fetch("https://pokeapi.co/api/v2/pokemon/" + id)
+      .then(function(res){ return res.json(); })
+      .then(function(data){
+        return fetch(data.species.url)
+          .then(function(res2){ return res2.json(); })
+          .then(function(species){
+            var jaEntry = species.names.find(function(n){ return n.language.name === "ja-Hrkt"; })
+              || species.names.find(function(n){ return n.language.name === "ja"; });
+            var name = jaEntry ? jaEntry.name : data.name;
+            var image = (data.sprites.other && data.sprites.other["official-artwork"] && data.sprites.other["official-artwork"].front_default)
+              || data.sprites.front_default || "";
+            var entry = {id:id, name:name, image:image};
+            pokeCache[id] = entry;
+            saveJSON(STORAGE_CACHE, pokeCache);
+            return entry;
+          });
+      })
+      .catch(function(){
+        return {id:id, name:"？？？", image:""};
+      });
+  }
+
+  function pickCatchId(){
+    var uncaught = [];
+    for (var i = 1; i <= POKEDEX_MAX; i++){
+      if (caught.indexOf(i) === -1) uncaught.push(i);
+    }
+    var pool = uncaught.length ? uncaught : Array.from({length:POKEDEX_MAX}, function(_,i){ return i+1; });
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  // ------- 画面切り替え -------
+  var screens = {
+    home: document.getElementById("screen-home"),
+    quiz: document.getElementById("screen-quiz"),
+    result: document.getElementById("screen-result"),
+    zukan: document.getElementById("screen-zukan")
+  };
+  function showScreen(name){
+    Object.keys(screens).forEach(function(key){
+      screens[key].classList.toggle("is-visible", key === name);
+    });
+    window.scrollTo({top:0, behavior:"instant" in window ? "instant" : "auto"});
+  }
+
+  // ------- 苦手問題の管理 -------
+  function updateWrong(qid, isCorrect){
+    var idx = wrongIds.indexOf(qid);
+    if (!isCorrect){
+      if (idx === -1) wrongIds.push(qid);
+    } else {
+      if (idx !== -1) wrongIds.splice(idx, 1);
+    }
+    saveJSON(STORAGE_WRONG, wrongIds);
+  }
+  function reviewPool(){
+    return QUESTIONS.filter(function(q){
+      return wrongIds.indexOf(q.id) !== -1 && (currentSubject === "mix" || q.subject === currentSubject);
+    });
+  }
+  function refreshReviewButtons(){
+    var n = reviewPool().length;
+    document.getElementById("reviewBtn").disabled = n === 0;
+    document.getElementById("resultReviewBtn").disabled = n === 0;
+  }
+
+  function refreshHomeStats(){
+    document.getElementById("statCaught").textContent = caught.length;
+    document.getElementById("statCorrect").textContent = stats.correct;
+    document.getElementById("statWrong").textContent = wrongIds.length;
+    refreshReviewButtons();
+  }
+
+  // ------- 教科えらび -------
+  var currentSubject = "mix";
+  document.getElementById("subjectChoices").addEventListener("click", function(e){
+    var btn = e.target.closest(".subject-btn");
+    if (!btn) return;
+    currentSubject = btn.getAttribute("data-subject");
+    document.querySelectorAll(".subject-btn").forEach(function(b){
+      b.classList.toggle("is-selected", b === btn);
+    });
+    refreshReviewButtons();
+  });
+
+  // ------- クイズ進行 -------
+  var round = { mode:"normal", queue:[], index:0, correctCount:0, newlyCaught:[] };
+
+  function buildNormalQueue(){
+    var pool = QUESTIONS.filter(function(q){
+      return currentSubject === "mix" || q.subject === currentSubject;
+    });
+    return shuffle(pool).slice(0, ROUND_SIZE);
+  }
+
+  function startRound(mode){
+    var queue;
+    if (mode === "review"){
+      queue = shuffle(reviewPool()).slice(0, REVIEW_SIZE);
+      if (queue.length === 0) return;
+    } else {
+      queue = buildNormalQueue();
+    }
+    round.mode = mode;
+    round.queue = queue;
+    round.index = 0;
+    round.correctCount = 0;
+    round.newlyCaught = [];
+    showScreen("quiz");
+    renderQuestion();
+  }
+
+  document.getElementById("startBtn").addEventListener("click", function(){
+    startRound("normal");
+  });
+  document.getElementById("reviewBtn").addEventListener("click", function(){
+    startRound("review");
+  });
+  document.getElementById("resultReviewBtn").addEventListener("click", function(){
+    startRound("review");
+  });
+
+  var subjectLabel = { science:"理科", social:"社会" };
+
+  function renderQuestion(){
+    var q = round.queue[round.index];
+    document.getElementById("progressText").textContent = "問題 " + (round.index + 1) + " / " + round.queue.length;
+    var fillPct = Math.round((round.index / round.queue.length) * 100);
+    document.getElementById("progressFill").style.width = fillPct + "%";
+
+    var tag = document.getElementById("subjectTag");
+    tag.textContent = subjectLabel[q.subject];
+    tag.setAttribute("data-subject", q.subject);
+    document.getElementById("modeTag").style.display = round.mode === "review" ? "inline-block" : "none";
+
+    document.getElementById("questionText").textContent = q.q;
+
+    var choiceList = document.getElementById("choiceList");
+    var fillRow = document.getElementById("fillRow");
+    choiceList.innerHTML = "";
+
+    document.getElementById("feedback").classList.remove("is-visible");
+    document.getElementById("catchBox").style.display = "none";
+    document.getElementById("nextBtn").style.display = "none";
+
+    if (q.type === "choice"){
+      fillRow.style.display = "none";
+      choiceList.style.display = "grid";
+      shuffle(q.options).forEach(function(opt){
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.textContent = opt;
+        btn.addEventListener("click", function(){
+          handleAnswer(opt === q.answer, opt);
+        });
+        choiceList.appendChild(btn);
+      });
+    } else {
+      choiceList.style.display = "none";
+      fillRow.style.display = "flex";
+      var input = document.getElementById("fillInput");
+      input.value = "";
+      input.disabled = false;
+      document.getElementById("fillSubmitBtn").disabled = false;
+      setTimeout(function(){ input.focus(); }, 50);
+    }
+  }
+
+  document.getElementById("fillRow").addEventListener("submit", function(e){
+    e.preventDefault();
+    submitFill();
+  });
+  function submitFill(){
+    var input = document.getElementById("fillInput");
+    if (input.disabled) return;
+    var q = round.queue[round.index];
+    var val = normalize(input.value);
+    if (!val) { input.focus(); return; }
+    input.disabled = true;
+    document.getElementById("fillSubmitBtn").disabled = true;
+    var ok = q.answers.some(function(a){ return normalize(a) === val; });
+    handleAnswer(ok, input.value);
+  }
+
+  function handleAnswer(isCorrect, givenText){
+    var q = round.queue[round.index];
+    stats.answered++;
+    updateWrong(q.id, isCorrect);
+
+    // 選択肢ボタンの正誤表示
+    document.querySelectorAll(".choice-btn").forEach(function(btn){
+      btn.disabled = true;
+      if (q.type === "choice"){
+        if (btn.textContent === q.answer) btn.classList.add("is-correct");
+        else if (btn.textContent === givenText && !isCorrect) btn.classList.add("is-wrong");
+      }
+    });
+
+    var feedback = document.getElementById("feedback");
+    feedback.classList.remove("is-correct", "is-wrong");
+    feedback.classList.add(isCorrect ? "is-correct" : "is-wrong");
+    feedback.classList.add("is-visible");
+    var correctText = q.type === "choice" ? q.answer : q.answers[0];
+    document.getElementById("feedbackTitle").textContent = isCorrect ? "正解！すごい！" : "おしい！次がんばろう";
+    document.getElementById("feedbackAnswer").textContent = isCorrect ? "" : "正解：" + correctText;
+    document.getElementById("feedbackExplain").textContent = q.explain;
+
+    if (isCorrect){
+      stats.correct++;
+      round.correctCount++;
+      catchAndShow();
+    }
+    saveJSON(STORAGE_STATS, stats);
+
+    document.getElementById("nextBtn").style.display = "block";
+  }
+
+  function catchAndShow(){
+    var id = pickCatchId();
+    var catchBox = document.getElementById("catchBox");
+    fetchPokemon(id).then(function(entry){
+      if (caught.indexOf(id) === -1){
+        caught.push(id);
+        saveJSON(STORAGE_CAUGHT, caught);
+      }
+      round.newlyCaught.push(entry);
+      document.getElementById("catchImg").src = entry.image || "";
+      document.getElementById("catchImg").alt = entry.name;
+      document.getElementById("catchName").textContent = entry.name;
+      catchBox.style.display = "block";
+      catchBox.style.animation = "none";
+      void catchBox.offsetWidth;
+      catchBox.style.animation = "";
+    });
+  }
+
+  document.getElementById("nextBtn").addEventListener("click", function(){
+    round.index++;
+    if (round.index < round.queue.length){
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  });
+
+  function showResult(){
+    document.getElementById("resultCorrect").textContent = round.correctCount;
+    document.getElementById("resultTotal").textContent = round.queue.length;
+    var cheer = document.getElementById("resultCheer");
+    if (round.correctCount === round.queue.length) cheer.textContent = "全問正解！すごいね！";
+    else if (round.correctCount >= Math.ceil(round.queue.length / 2)) cheer.textContent = "よくがんばったね！";
+    else cheer.textContent = "チャレンジ、おつかれさま！";
+
+    var grid = document.getElementById("caughtGrid");
+    grid.innerHTML = "";
+    var titleEl = document.getElementById("caughtTitle");
+    if (round.newlyCaught.length){
+      titleEl.textContent = "今回つかまえたポケモン";
+      round.newlyCaught.forEach(function(entry){
+        var item = document.createElement("div");
+        item.className = "caught-item";
+        item.innerHTML = '<img src="' + (entry.image || "") + '" alt="' + entry.name + '"><span></span>';
+        item.querySelector("span").textContent = entry.name;
+        grid.appendChild(item);
+      });
+    } else {
+      titleEl.textContent = "次はきっとつかまえられるよ！";
+    }
+
+    refreshHomeStats();
+    showScreen("result");
+  }
+
+  document.getElementById("retryBtn").addEventListener("click", function(){
+    startRound("normal");
+  });
+  document.getElementById("resultHomeBtn").addEventListener("click", function(){
+    refreshHomeStats();
+    showScreen("home");
+  });
+  document.getElementById("resultZukanBtn").addEventListener("click", openZukan);
+  document.getElementById("zukanOpenBtn").addEventListener("click", openZukan);
+  document.getElementById("zukanBackBtn").addEventListener("click", function(){
+    refreshHomeStats();
+    showScreen("home");
+  });
+
+  function openZukan(){
+    document.getElementById("zukanCount").textContent = caught.length + " / " + POKEDEX_MAX + " 匹";
+    var grid = document.getElementById("zukanGrid");
+    grid.innerHTML = "";
+
+    for (var id = 1; id <= POKEDEX_MAX; id++){
+      var slot = document.createElement("div");
+      if (caught.indexOf(id) !== -1){
+        slot.className = "dex-slot";
+        slot.innerHTML = '<div class="dex-no">No.' + id + '</div><img src="" alt=""><span class="dex-name"></span>';
+        grid.appendChild(slot);
+        (function(slotEl, pid){
+          fetchPokemon(pid).then(function(entry){
+            slotEl.querySelector("img").src = entry.image || "";
+            slotEl.querySelector("img").alt = entry.name;
+            slotEl.querySelector(".dex-name").textContent = entry.name;
+          });
+        })(slot, id);
+      } else {
+        slot.className = "dex-slot locked";
+        slot.innerHTML = '<div class="dex-no">No.' + id + '</div><div class="dex-mark">？</div>';
+        grid.appendChild(slot);
+      }
+    }
+    showScreen("zukan");
+  }
+
+  refreshHomeStats();
+})();
+</script>
+</body>
+</html>
